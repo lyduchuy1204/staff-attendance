@@ -58,14 +58,13 @@ jobs:
         run: |
           $ErrorActionPreference = 'Continue'
 
-          $backendCid = docker compose ps -q backend
-          if (-not $backendCid) { docker compose ps; throw "Cannot find backend container id" }
-
           Write-Host "Waiting for backend health..."
           $ok = $false
           for ($i = 1; $i -le 30; $i++) {
-            $result = docker exec $backendCid node -e "(async()=>{const r=await fetch('http://localhost:4000/'); if(!r.ok) process.exit(1);})().catch(()=>process.exit(1))" 2>&1
-            if ($LASTEXITCODE -eq 0) { $ok = $true; break }
+            try {
+              $status = curl.exe -s -o NUL -w "%{http_code}" http://localhost:4000/
+              if ($status -eq "200") { $ok = $true; break }
+            } catch {}
             Write-Host "  Retry $i/30..."
             Start-Sleep -Seconds 2
           }
@@ -78,13 +77,13 @@ jobs:
           Write-Host "Backend is healthy!"
 
           Write-Host "Testing GET /api/staffs..."
-          $result = docker exec $backendCid node -e "(async()=>{const r=await fetch('http://localhost:4000/api/staffs'); if(!r.ok) process.exit(1); const d=await r.json(); console.log(JSON.stringify(d));})().catch(()=>process.exit(1))" 2>&1
-          if ($LASTEXITCODE -ne 0) { Write-Host $result; throw "GET /api/staffs failed" }
+          $status = curl.exe -s -o NUL -w "%{http_code}" http://localhost:4000/api/staffs
+          if ($status -ne "200") { throw "GET /api/staffs failed (status: $status)" }
           Write-Host "GET /api/staffs passed!"
 
           Write-Host "Testing frontend..."
-          $result = docker exec $backendCid node -e "(async()=>{const r=await fetch('http://frontend:5173/'); if(!r.ok) process.exit(1);})().catch(()=>process.exit(1))" 2>&1
-          if ($LASTEXITCODE -ne 0) { Write-Host $result; throw "GET frontend / failed" }
+          $status = curl.exe -s -o NUL -w "%{http_code}" http://localhost:5173/
+          if ($status -ne "200") { throw "GET frontend / failed (status: $status)" }
           Write-Host "GET frontend passed!"
 
           Write-Host "All tests passed!"
