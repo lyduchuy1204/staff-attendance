@@ -1,0 +1,14 @@
+services:
+  mongodb:
+    build:
+      context: ./database
+      dockerfile: dockerfile_db
+    container_name: staff-attendance-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
