@@ -13,8 +13,16 @@ connectDB();
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+// CORS - cho phép frontend domain truy cập
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(",")
+    : "http://localhost:5173",
+  credentials: true,
+};
+
 // Middleware
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Routes

@@ -3,7 +3,7 @@ node_modules/
 dist/
 
 # Environment
-.env
+# .env
 
 # Docker
 mongo_data/

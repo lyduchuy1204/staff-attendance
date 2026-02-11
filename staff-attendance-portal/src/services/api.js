@@ -1,4 +1,5 @@
-const API_URL = "/api/staffs";
+const API_BASE = import.meta.env.VITE_API_URL || "/api";
+const API_URL = `${API_BASE}/staffs`;
 
 // Lấy danh sách nhân viên
 export const getStaffs = async () => {
