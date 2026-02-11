@@ -10,5 +10,31 @@ services:
       - mongo_data:/data/db
     restart: unless-stopped
 
+  backend:
+    build:
+      context: ./staff-attendance-backend
+      dockerfile: Dockerfile
+    container_name: staff-attendance-backend
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./staff-attendance-backend/.env
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./staff-attendance-portal
+      dockerfile: Dockerfile
+    container_name: staff-attendance-portal
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./staff-attendance-portal/.env
+    depends_on:
+      - backend
+    restart: unless-stopped
+
 volumes:
   mongo_data:
